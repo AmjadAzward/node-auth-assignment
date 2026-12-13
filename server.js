@@ -4,16 +4,26 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
+app.use(express.static(require("node:path").join(__dirname, "public")));
 
 // Middleware to parse JSON
 app.use(bodyParser.json());
 
 // Secret key for JWT
-const JWT_SECRET = "mysecretkey123";
+const JWT_SECRET = process.env.JWT_SECRET || require("node:crypto").randomBytes(48);
 
 // In-memory users array
-let users = [];
+const users = [];
+
+app.post(["/register", "/login"], (req, res, next) => {
+    const { username, password } = req.body || {};
+    if (typeof username !== "string" || !username.trim() || username.length > 64 ||
+        typeof password !== "string" || !password || Buffer.byteLength(password) > 72) {
+        return res.status(400).json({ message: "Use a username up to 64 characters and a password up to 72 bytes." });
+    }
+    next();
+});
 
 // ----------------------
 // REGISTER ROUTE
@@ -31,6 +41,9 @@ app.post("/register", async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Store user
+    if (users.some(user => user.username === username)) {
+        return res.status(400).json({ message: "Username already exists" });
+    }
     users.push({ username, password: hashedPassword });
 
     res.status(201).json({ message: "User registered successfully" });
@@ -79,6 +92,7 @@ app.get("/profile", (req, res) => {
 });
 
 // ----------------------
-app.listen(PORT, () => {
+module.exports = app;
+if (require.main === module) app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });

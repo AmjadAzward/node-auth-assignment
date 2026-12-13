@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Node Auth | API demo</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(125deg,#e5ddff,white 52%,#d7fff3);color:#201946;font:16px/1.5 system-ui;display:grid;place-items:center;min-height:100svh;padding:20px}
+main{background:white;border:1px solid #eae6fa;border-radius:24px;box-shadow:0 24px 80px #30246519;padding:clamp(20px,6vw,40px);width:min(100%,450px)}
+header{display:flex;align-items:center;gap:12px;font-weight:700}
+small{margin-left:auto;color:#126653;background:#ddfaf4;padding:4px 12px;border-radius:20px}
+h1{margin:24px 0 4px;letter-spacing:-1px}
+p{margin:0 0 20px;color:#605c77}
+input,button,output{display:block;font:inherit;border:1px solid #dcd7ed;padding:12px;border-radius:10px;width:100%}
+input{margin:5px 0 16px}
+div{display:flex;gap:10px}
+button{background:#5038ca;color:white;cursor:pointer;font-weight:600}
+button+button{background:#eeeaff;color:#4329ae}
+button:hover{filter:brightness(.94)}
+output{margin-top:20px;background:#f8f7fe;font:14px/1.6 monospace;overflow-wrap:anywhere}
+</style>
+<main>
+<header><img src="/icon.svg" width="40" alt="">Node Auth<small>API demo</small></header>
+<h1>Try authentication</h1>
+<p>Register, then log in to load your profile. Accounts are temporary. Use a test password.</p>
+<form>
+<label>Username<input name="username" maxlength="64" required autocomplete="username"></label>
+<label>Password<input name="password" type="password" required autocomplete="off"></label>
+<div><button value="register">Register</button><button value="login">Log in</button></div>
+</form>
+<output>Ready for a request</output>
+</main>
+<script>
+const form = document.querySelector('form')
+const statusBox = document.querySelector('output')
+form.onsubmit = async event => {
+  event.preventDefault()
+  const path = '/' + event.submitter.value
+  statusBox.textContent = 'Sending request…'
+  try {
+    const response = await fetch(path, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(Object.fromEntries(new FormData(form)))
+    })
+    const data = await response.json()
+    statusBox.textContent = response.status + ' ' + path + ' · ' + data.message
+    if (data.token) {
+      const profile = await fetch('/profile', {headers:{Authorization:'Bearer ' + data.token}})
+      statusBox.textContent = profile.status + ' /profile · ' + (await profile.json()).message
+      form.reset()
+    }
+  } catch {
+    statusBox.textContent = 'Request failed. Please try again.'
+  }
+}
+</script>
+</html>

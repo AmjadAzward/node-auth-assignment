@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 190" width="900">
+<defs><linearGradient id="bg" x2="1" y2=".35"><stop stop-color="#21184f"/><stop offset="1" stop-color="#5c40df"/></linearGradient></defs>
+<rect width="900" height="190" rx="20" fill="url(#bg)"/>
+<g fill="none" stroke="#a795ff" opacity=".5">
+<circle cx="770" cy="95" r="84"/><circle cx="770" cy="95" r="114"/><circle cx="770" cy="95" r="144"/>
+</g>
+<g font-family="Arial,sans-serif" font-weight="bold">
+<text x="48" y="90" font-size="54" fill="white">Node.js Authentication</text>
+<text x="50" y="137" font-size="20" letter-spacing="3" fill="#77f2ce">REGISTER  /  LOG IN  /  VIEW PROFILE</text></g>
+<path d="M742 90V72a28 28 0 0 1 56 0v18" stroke="white" stroke-width="12" fill="none"/>
+<rect x="724" y="83" width="92" height="62" rx="14" fill="#77f2ce"/>
+<circle cx="770" cy="114" r="11" fill="#24175a"/></svg>
